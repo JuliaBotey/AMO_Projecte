@@ -1,0 +1,5 @@
+Shipping_Mode,Days_for_shipment_scheduled,Days_for_shipping_real,Late_delivery_risk
+Standard Class,4.0,3.9857338101211317,0.39574635388388596
+Second Class,2.0,3.9960002285583682,0.7978401234215188
+First Class,1.0,2.0,1.0
+Same Day,0.0,0.4907194994786236,0.4907194994786236

@@ -82,66 +82,59 @@ def check_kkt_conditions(
     C: np.ndarray,
     lam: float,
     alpha: float = 2.0,
-    tol: float = 1e-4,
+    tol: float = 1e-5,
+    x_tol: float = 1e-5,
 ) -> dict:
     """
-    Avalua el compliment numèric dels 4 blocs de condicions KKT:
-      1. Factibilitat primal (demanda, capacitat, x >= 0)
-      2. Factibilitat dual (mu >= 0, nu >= 0, gamma >= 0)
-      3. Estacionarietat del Lagrangià
-      4. Folgança complementària (complementary slackness)
+    Comprova numèricament les condicions KKT del problema en forma de minimització
+        min f(x)  s.a.  sum_m x <= D,  sum_i x <= C,  x >= 0.
+
+    Estacionarietat del Lagrangià:  grad f + mu_{i,r} + nu_{r,m} - gamma_{i,r,m} = 0,
+    d'on es dedueix directament el multiplicador de x >= 0:
+        gamma = grad f + mu + nu.
+    Per això es comproven els blocs següents (sense repeticions):
+      1. Factibilitat primal: demanda, capacitat, x >= 0.
+      2. Factibilitat dual:   mu >= 0, nu >= 0 i gamma >= 0 on x = 0.
+      3. Estacionarietat:     gamma = 0 on x > 0.
+      4. Complementarietat:   mu * folga_D = 0, nu * folga_C = 0.
+
+    Els residus es donen ABSOLUTS i RELATIUS a l'escala del problema
+    (residus de gradient / max|b|, de volum / max(D, C), de complementarietat /
+    (max|b| * max(D, C))). La decisió kkt_satisfied es pren amb els relatius:
+    una tolerància absoluta no té sentit quan D arriba a ~1e4 i b a ~1e2.
+    tol = 1e-5 relatiu equival a ~7e-4 €/u en el gradient (max|b| ~ 74 €/u) i a
+    ~0,1 unitats en les restriccions (max D ~ 1,2e4).
     """
     grad = gradient_min(x, b, p, lam, alpha)
-    # A l'estacionarietat: grad + mu_{i,r} + nu_{r,m} - gamma_{i,r,m} = 0
     gamma = grad + mu[:, :, None] + nu[None, :, :]
-    # Per a x > 0, gamma ha de ser ~0; per a x == 0, gamma ha de ser >= 0
-    gamma_pos = np.maximum(gamma, 0.0)
+    positive = x > x_tol
+    scale_g = float(np.max(np.abs(b))) + 1e-12
+    scale_v = float(max(np.max(D), np.max(C))) + 1e-12
 
-    # 1. Residuals primals
-    demand_excess = np.maximum(0.0, np.sum(x, axis=2) - D)
-    cap_excess = np.maximum(0.0, np.sum(x, axis=0) - C)
-    neg_x = np.maximum(0.0, -x)
-    primal_res = float(
-        max(
-            np.max(demand_excess),
-            np.max(cap_excess),
-            np.max(neg_x),
-        )
-    )
+    slack_d = D - np.sum(x, axis=2)
+    slack_c = C - np.sum(x, axis=0)
 
-    # 2. Residuals duals
-    dual_res = float(
-        max(
-            np.max(np.maximum(0.0, -mu)),
-            np.max(np.maximum(0.0, -nu)),
-            np.max(np.maximum(0.0, -gamma)),
-        )
-    )
-
-    # 3. Estacionarietat
-    stationarity_arr = grad + mu[:, :, None] + nu[None, :, :] - gamma_pos
-    stationarity_res = float(np.max(np.abs(stationarity_arr)))
-
-    # 4. Folgança complementària
-    cs_demand = np.abs(mu * (np.sum(x, axis=2) - D))
-    cs_cap = np.abs(nu * (np.sum(x, axis=0) - C))
-    cs_nonneg = np.abs(gamma_pos * x)
-    comp_slack_res = float(
-        max(
-            np.max(cs_demand),
-            np.max(cs_cap),
-            np.max(cs_nonneg),
-        )
-    )
-
-    max_residual = max(primal_res, dual_res, stationarity_res, comp_slack_res)
+    absolute = {
+        "primal": float(max(np.max(-slack_d), np.max(-slack_c), np.max(-x), 0.0)),
+        "dual": float(max(np.max(-mu), np.max(-nu),
+                          np.max(np.where(positive, 0.0, -gamma)), 0.0)),
+        "stationarity": float(np.max(np.where(positive, np.abs(gamma), 0.0))),
+        "complementarity": float(max(np.max(np.abs(mu * slack_d)),
+                                     np.max(np.abs(nu * slack_c)))),
+    }
+    absolute = {k: v + 0.0 for k, v in absolute.items()}  # evita -0.0
+    relative = {
+        "primal": absolute["primal"] / scale_v,
+        "dual": absolute["dual"] / scale_g,
+        "stationarity": absolute["stationarity"] / scale_g,
+        "complementarity": absolute["complementarity"] / (scale_g * scale_v),
+    }
+    max_rel = max(relative.values())
 
     return {
-        "primal_residual": primal_res,
-        "dual_residual": dual_res,
-        "stationarity_residual": stationarity_res,
-        "complementary_slackness_residual": comp_slack_res,
-        "max_kkt_residual": max_residual,
-        "kkt_satisfied": bool(max_residual <= tol),
-        "gamma": gamma_pos,
+        "absolute": absolute,
+        "relative": relative,
+        "max_relative_residual": max_rel,
+        "kkt_satisfied": bool(max_rel <= tol),
+        "gamma": np.maximum(gamma, 0.0),
     }

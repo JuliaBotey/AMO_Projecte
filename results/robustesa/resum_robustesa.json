@@ -1,0 +1,186 @@
+{
+  "A": {
+    "kruskal_p_mode": 0.5933415086091354,
+    "kruskal_p_categoria": 0.0,
+    "kruskal_p_mode_dins_categoria": {
+      "Cardio Equipment": 0.3742898348332845,
+      "Cleats": 0.04033872976849178,
+      "Fishing": 0.020380067034766264,
+      "Indoor/Outdoor Games": 0.9599023375875364,
+      "Men's Footwear": 0.8499011477703855,
+      "Shop By Sport": 0.6267715988741451,
+      "Water Sports": 0.08960149863728335,
+      "Women's Apparel": 0.19599053257124943
+    },
+    "eta2": {
+      "mode": 5.978858867957019e-05,
+      "categoria": 0.028963313978300372,
+      "regio": 3.330835616489816e-05
+    },
+    "linies_min_per_cella": 18,
+    "error_estandard_mitja_b_cella": 4.263284143654949,
+    "rang_mitja_b_entre_modes_dins_ir": 10.10654112571966
+  },
+  "B": {
+    "guany_observat": 0.1597221504249906,
+    "guany_permutacions_mitjana": 0.17494000023516712,
+    "guany_permutacions_min": 0.14179437675053408,
+    "guany_permutacions_max": 0.20563324071744482,
+    "p_valor": 0.8064516129032258,
+    "n_permutacions": 30
+  },
+  "C": {
+    "aleatòria per comandes | b_ir agrupat per modes | 0.05": {
+      "cobertura": 0.9999999999998318,
+      "guany_dins_mostra": -2.063904602778166e-13,
+      "guany_fora_mostra": 0.0028170494194559637,
+      "benefici_unitari_vs_hist_fora": 0.002817049419624784
+    },
+    "aleatòria per comandes | b_ir agrupat per modes | 1.0": {
+      "cobertura": 0.41574903231205296,
+      "guany_dins_mostra": -0.3649595565562985,
+      "guany_fora_mostra": -0.3828345432890633,
+      "benefici_unitari_vs_hist_fora": 0.48460751923886375
+    },
+    "aleatòria per comandes | b_irm (model del projecte) | 0.05": {
+      "cobertura": 0.9999994601530876,
+      "guany_dins_mostra": 0.23958634318871086,
+      "guany_fora_mostra": -0.008864699116862695,
+      "benefici_unitari_vs_hist_fora": -0.008864677264011212
+    },
+    "aleatòria per comandes | b_irm (model del projecte) | 1.0": {
+      "cobertura": 0.4122649270306026,
+      "guany_dins_mostra": -0.23358090874319698,
+      "guany_fora_mostra": -0.38140537823669357,
+      "benefici_unitari_vs_hist_fora": 0.4997821307807559
+    },
+    "aleatòria per línies | b_ir agrupat per modes | 0.05": {
+      "cobertura": 0.9999999999998165,
+      "guany_dins_mostra": -2.276401289691421e-13,
+      "guany_fora_mostra": 0.0035204193970913233,
+      "benefici_unitari_vs_hist_fora": 0.0035204193972753874
+    },
+    "aleatòria per línies | b_ir agrupat per modes | 1.0": {
+      "cobertura": 0.41763810047203764,
+      "guany_dins_mostra": -0.36083442618369393,
+      "guany_fora_mostra": -0.3826470701906882,
+      "benefici_unitari_vs_hist_fora": 0.4782464795654075
+    },
+    "aleatòria per línies | b_irm (model del projecte) | 0.05": {
+      "cobertura": 1.0000536297351865,
+      "guany_dins_mostra": 0.22973920921582652,
+      "guany_fora_mostra": -0.005695813775322323,
+      "benefici_unitari_vs_hist_fora": -0.005748273422014527
+    },
+    "aleatòria per línies | b_irm (model del projecte) | 1.0": {
+      "cobertura": 0.41419833271271533,
+      "guany_dins_mostra": -0.23515207486695577,
+      "guany_fora_mostra": -0.3943571177099011,
+      "benefici_unitari_vs_hist_fora": 0.46220387086026876
+    },
+    "temporal (2015-16 → 2017-18) | b_ir agrupat per modes | 0.05": {
+      "cobertura": 0.999999999999831,
+      "guany_dins_mostra": -2.1227464230832993e-13,
+      "guany_fora_mostra": 0.003142746607941893,
+      "benefici_unitari_vs_hist_fora": 0.003142746608111535
+    },
+    "temporal (2015-16 → 2017-18) | b_ir agrupat per modes | 1.0": {
+      "cobertura": 0.4151218213912193,
+      "guany_dins_mostra": -0.36677064418012784,
+      "guany_fora_mostra": -0.38508294458035464,
+      "benefici_unitari_vs_hist_fora": 0.48129301745411013
+    },
+    "temporal (2015-16 → 2017-18) | b_irm (model del projecte) | 0.05": {
+      "cobertura": 0.9999507869435178,
+      "guany_dins_mostra": 0.26840799572243434,
+      "guany_fora_mostra": 0.0183408823682778,
+      "benefici_unitari_vs_hist_fora": 0.018391000502106625
+    },
+    "temporal (2015-16 → 2017-18) | b_irm (model del projecte) | 1.0": {
+      "cobertura": 0.4049460781743218,
+      "guany_dins_mostra": -0.23108012669085543,
+      "guany_fora_mostra": -0.38860955903120065,
+      "benefici_unitari_vs_hist_fora": 0.5098070432617132
+    }
+  },
+  "D": {
+    "risc_model_historic": 0.5712200473597233,
+    "risc_real_unitats": 0.5707631871475924,
+    "risc_real_linies": 0.5709880004485813,
+    "limit_sense_restriccions": 0.5807240543183138,
+    "risc_b_ir_cobertura100": 0.5792580030108866,
+    "risc_b_ir_lambda0": 0.6047318451153768
+  },
+  "E": [
+    {
+      "capacity_multiplier": 1.0,
+      "net_benefit": 1028105.4718124516,
+      "gross_profit": 1384133.3131164776,
+      "late_rate": 0.6180328771810946,
+      "coverage": 0.42513078664224657,
+      "active_capacity": 9,
+      "same_day_regions_saturated": 8,
+      "same_day_share": 0.1270458354525115
+    },
+    {
+      "capacity_multiplier": 1.05,
+      "net_benefit": 1030686.718588627,
+      "gross_profit": 1387559.3798631448,
+      "late_rate": 0.6176558342574964,
+      "coverage": 0.42733352048173423,
+      "active_capacity": 9,
+      "same_day_regions_saturated": 8,
+      "same_day_share": 0.1327105130902988
+    },
+    {
+      "capacity_multiplier": 1.1,
+      "net_benefit": 1033108.6914220764,
+      "gross_profit": 1390684.9754233018,
+      "late_rate": 0.6171100679700185,
+      "coverage": 0.4293530904409816,
+      "active_capacity": 8,
+      "same_day_regions_saturated": 8,
+      "same_day_share": 0.13837609856504163
+    },
+    {
+      "capacity_multiplier": 1.25,
+      "net_benefit": 1039657.3717607359,
+      "gross_profit": 1398456.9683536654,
+      "late_rate": 0.6147825474224287,
+      "coverage": 0.4341867550893723,
+      "active_capacity": 7,
+      "same_day_regions_saturated": 7,
+      "same_day_share": 0.153873260791538
+    },
+    {
+      "capacity_multiplier": 1.5,
+      "net_benefit": 1048846.542405025,
+      "gross_profit": 1410176.7537942298,
+      "late_rate": 0.6116590086275235,
+      "coverage": 0.4407905852856352,
+      "active_capacity": 7,
+      "same_day_regions_saturated": 7,
+      "same_day_share": 0.17513187350000295
+    },
+    {
+      "capacity_multiplier": 2.0,
+      "net_benefit": 1062145.2598016895,
+      "gross_profit": 1428473.936394183,
+      "late_rate": 0.606714260109276,
+      "coverage": 0.45063465962726973,
+      "active_capacity": 6,
+      "same_day_regions_saturated": 6,
+      "same_day_share": 0.20749203076017647
+    },
+    {
+      "capacity_multiplier": 3.0,
+      "net_benefit": 1077310.7024959307,
+      "gross_profit": 1454592.4191679726,
+      "late_rate": 0.5991633393617822,
+      "coverage": 0.46811749093490307,
+      "active_capacity": 3,
+      "same_day_regions_saturated": 3,
+      "same_day_share": 0.2564139882845168
+    }
+  ]
+}

@@ -5,11 +5,12 @@ import numpy as np
 
 def load_and_clean_data(
     orders_path: str = os.path.join("data", "DataCoSupplyChainDataset.csv"),
-    logs_path: str = os.path.join("data", "tokenized_access_logs.csv"),
     exclude_canceled: bool = True,
-) -> tuple[pd.DataFrame, pd.DataFrame | None]:
+) -> pd.DataFrame:
     """
-    Carrega i neteja els CSVs de DataCo des de la carpeta /data.
+    Carrega i neteja el CSV de comandes de DataCo des de la carpeta /data.
+    Accepta tant els noms de columna originals de Kaggle ("Category Name",
+    "Days for shipping (real)", ...) com els normalitzats ("Category_Name", ...).
     """
     # DataCoSupplyChainDataset.csv acostuma a tenir codificació latin-1 / ISO-8859-1 o utf-8
     try:
@@ -17,10 +18,14 @@ def load_and_clean_data(
     except UnicodeDecodeError:
         df = pd.read_csv(orders_path, encoding="latin-1", sep=None, engine="python")
 
-    # Neteja de noms de columnes (espais sobrants)
-    df.columns = [c.strip().rstrip(";") for c in df.columns]
+    # Normalització de noms de columnes: "Category Name" -> "Category_Name",
+    # "Days for shipping (real)" -> "Days_for_shipping_real"
+    df.columns = [
+        c.strip().rstrip(";").replace(" (", "_").replace(")", "").replace(" ", "_")
+        for c in df.columns
+    ]
 
-    # Filtrar comandes cancel·lades o sospitoses de frau si escau
+    # Filtrar comandes cancel·lades o sospitoses de frau
     if exclude_canceled and "Order_Status" in df.columns:
         valid_statuses = {
             "COMPLETE",
@@ -42,31 +47,16 @@ def load_and_clean_data(
         "Order_Profit_Per_Order",
         "Late_delivery_risk",
     ]
-    df["Shipping_Mode"] = df["Shipping_Mode"].astype(str).str.strip().str.rstrip(";")
     df = df.dropna(subset=required_cols).copy()
+    # Espais sobrants en els textos (p. ex. "West of USA " -> "West of USA")
+    for col in ["Category_Name", "Order_Region", "Shipping_Mode"]:
+        df[col] = df[col].astype(str).str.strip().str.rstrip(";")
     df = df[df["Order_Item_Quantity"] > 0].copy()
 
-    # Benefici unitari per línia de comanda
+    # Benefici unitari per línia de comanda (s'utilitza a l'anàlisi de robustesa)
     df["unit_profit"] = df["Order_Profit_Per_Order"] / df["Order_Item_Quantity"]
 
-    # Retard real en dies (positiu = arriba tard respecte als dies programats)
-    if {"Days_for_shipping_real", "Days_for_shipment_scheduled"}.issubset(df.columns):
-        df["delay_days"] = (
-            df["Days_for_shipping_real"] - df["Days_for_shipment_scheduled"]
-        )
-    else:
-        df["delay_days"] = np.nan
-
-    # Carregar logs d'accés si existeixen
-    df_logs = None
-    if os.path.exists(logs_path):
-        try:
-            df_logs = pd.read_csv(logs_path, encoding="utf-8")
-        except UnicodeDecodeError:
-            df_logs = pd.read_csv(logs_path, encoding="latin-1")
-        df_logs.columns = [c.strip() for c in df_logs.columns]
-
-    return df, df_logs
+    return df
 
 
 def build_model_parameters(
@@ -74,7 +64,6 @@ def build_model_parameters(
     top_categories: int | None = 8,
     top_regions: int | None = 8,
     capacity_multiplier: float = 1.05,
-    min_profit_floor: float = 0.1,
 ) -> dict:
     """
     Construeix les matrius i diccionaris de paràmetres del model matemàtic:
@@ -137,11 +126,7 @@ def build_model_parameters(
         .reset_index()
     )
 
-    # Valors globals de suport quan alguna combinació (i,r,m) no té observacions
-    global_unit_profit = max(
-        df_sub["Order_Profit_Per_Order"].sum() / df_sub["Order_Item_Quantity"].sum(),
-        min_profit_floor,
-    )
+    # Risc mitjà per mode: valor de reserva si alguna combinació (i,r,m) no té dades
     mode_risk_fallback = (
         df_sub.groupby("Shipping_Mode")["Late_delivery_risk"].mean().to_dict()
     )
@@ -152,10 +137,9 @@ def build_model_parameters(
         r = reg_idx[row["Order_Region"]]
         m = mod_idx[row["Shipping_Mode"]]
 
-        qty = float(row["total_qty"])
-        unit_b = float(row["total_profit"]) / qty if qty > 0 else global_unit_profit
-        # Si alguna ruta té benefici mitjà <= 0, limitem o deixem el valor real
-        b[i, r, m] = unit_b
+        qty = float(row["total_qty"])  # sempre > 0 (s'han filtrat quantitats <= 0)
+        # b = benefici total / unitats (es manté el valor real encara que sigui negatiu)
+        b[i, r, m] = float(row["total_profit"]) / qty
         # Evitem p = 0 exacte per garantir estricta convexitat de la penalització
         p[i, r, m] = float(np.clip(row["mean_late_risk"], 0.01, 1.0))
         x_hist[i, r, m] = qty
@@ -177,13 +161,11 @@ def build_model_parameters(
     # Capacitat C_{r,m} = volum històric observat a (regió, mode) * factor de marge
     C = x_hist.sum(axis=0) * capacity_multiplier
 
-    # Calibració d'escala inicial lambda_0 per a alpha = 2:
-    # Equilibra b_{i,r,m} amb 2 * lambda * p_{i,r,m} * x_mitjà
-    positive_b = b[b > 0]
-    positive_x = x_hist[x_hist > 0]
-    b_bar = float(np.mean(positive_b)) if len(positive_b) > 0 else 10.0
-    p_bar = float(np.mean(p[x_hist > 0])) if len(positive_x) > 0 else 0.5
-    x_bar = float(np.mean(positive_x)) if len(positive_x) > 0 else 100.0
+    # Calibració d'escala lambda_0 per a alpha = 2: el cost marginal de penalització
+    # en el volum mitjà, 2 * lambda * p_mitjà * x_mitjà, iguala el benefici mitjà b_mitjà
+    b_bar = float(np.mean(b[b > 0]))
+    p_bar = float(np.mean(p[observed_mask]))
+    x_bar = float(np.mean(x_hist[observed_mask]))
     lambda_0 = b_bar / (2.0 * p_bar * x_bar)
 
     return {
@@ -196,17 +178,17 @@ def build_model_parameters(
         "C": C,
         "x_hist": x_hist,
         "lambda_0": lambda_0,
+        "n_unobserved": int((~observed_mask).sum()),
     }
 
 
 if __name__ == "__main__":
-    df_orders, df_logs = load_and_clean_data()
-    params = build_model_parameters(df_orders, top_categories=6, top_regions=6)
+    df_orders = load_and_clean_data()
+    params = build_model_parameters(df_orders, top_categories=8, top_regions=8)
     print(f"Files netes: {len(df_orders)}")
-    if df_logs is not None:
-        print(f"Registres de logs carregats: {len(df_logs)}")
     print(
         f"Dimensions del model: |I|={len(params['categories'])}, "
         f"|R|={len(params['regions'])}, |M|={len(params['modes'])}"
     )
+    print(f"Combinacions sense dades: {params['n_unobserved']}")
     print(f"Lambda_0 calibrat (alpha=2): {params['lambda_0']:.6e}")

@@ -1,0 +1,99 @@
+{
+  "n_lines": 172765,
+  "lambda_0": 0.013224285001443547,
+  "algorithms": [
+    {
+      "method": "Gradient projectat",
+      "net_benefit": 1030686.7185887668,
+      "iterations": 39,
+      "elapsed_sec": 0.21628459997009486,
+      "converged_or_success": true,
+      "max_abs_diff_x_vs_newton": 0.00011141629988742352,
+      "kkt_max_relative_residual": 1.4256958614833332e-08,
+      "kkt_satisfied": true,
+      "kkt_rel_primal": 8.307646281348939e-14,
+      "kkt_rel_dual": 0.0,
+      "kkt_rel_stationarity": 1.4256958614833332e-08,
+      "kkt_rel_complementarity": 5.712766704139867e-14
+    },
+    {
+      "method": "Newton projectat",
+      "net_benefit": 1030686.718588627,
+      "iterations": 2,
+      "elapsed_sec": 0.005890799919143319,
+      "converged_or_success": true,
+      "max_abs_diff_x_vs_newton": 0.0,
+      "kkt_max_relative_residual": 1.483503198332574e-13,
+      "kkt_satisfied": true,
+      "kkt_rel_primal": 1.483503198332574e-13,
+      "kkt_rel_dual": 0.0,
+      "kkt_rel_stationarity": 2.391433518226246e-16,
+      "kkt_rel_complementarity": 1.9449161207933986e-14
+    },
+    {
+      "method": "SLSQP (SciPy)",
+      "net_benefit": 1030686.718582893,
+      "iterations": 71,
+      "elapsed_sec": 0.36089480004739016,
+      "converged_or_success": false,
+      "max_abs_diff_x_vs_newton": 0.02154512727418023,
+      "kkt_max_relative_residual": 2.7569394093017885e-06,
+      "kkt_satisfied": true,
+      "kkt_rel_primal": 2.4033517821523846e-14,
+      "kkt_rel_dual": 0.0,
+      "kkt_rel_stationarity": 2.7569394093017885e-06,
+      "kkt_rel_complementarity": 1.6526687416030193e-14
+    },
+    {
+      "method": "Newton amb projecció euclidiana (v1)",
+      "net_benefit": 933694.0283283471,
+      "iterations": 2,
+      "elapsed_sec": 0.00774269993416965,
+      "converged_or_success": true,
+      "max_abs_diff_x_vs_newton": 1060.4352318825586,
+      "kkt_max_relative_residual": 0.4146001441024463,
+      "kkt_satisfied": false,
+      "kkt_rel_primal": 2.497542461411596e-13,
+      "kkt_rel_dual": 0.4146001441024463,
+      "kkt_rel_stationarity": 0.21213691909554094,
+      "kkt_rel_complementarity": 1.8372144691390508e-14
+    }
+  ],
+  "slsqp": {
+    "success": false,
+    "status": 8,
+    "message": "Positive directional derivative for linesearch"
+  },
+  "historic": {
+    "gross_profit": 1922002.074759109,
+    "penalty": 2696615.4971497753,
+    "net_benefit": -774613.4223906661,
+    "units": 198811.0,
+    "demand_coverage": 1.0,
+    "expected_late_rate": 0.5712200473597233,
+    "expected_late_units": 113564.82883563395
+  },
+  "optimal": {
+    "gross_profit": 1387559.7273653783,
+    "penalty": 356873.008782485,
+    "net_benefit": 1030686.718582893,
+    "units": 84958.63477581623,
+    "demand_coverage": 0.427333672562465,
+    "expected_late_rate": 0.6176560192542713,
+    "expected_late_units": 52475.21215690815
+  },
+  "late_rate_limit_no_constraints": 0.5807240543183138,
+  "lambda_mult_where_hist_net_is_zero": 0.7127460614205456,
+  "active_demand": 27,
+  "active_capacity": 9,
+  "figures": [
+    "convergencia_algorismes.png",
+    "sensibilitat_lambda.png",
+    "mix_modes_lambda.png",
+    "distribucio_modes.png",
+    "preus_ombra.png",
+    "cobertura_categories.png",
+    "equilibri_kkt.png",
+    "frontera_benefici_retard.png"
+  ]
+}
